@@ -1,0 +1,12 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Lint when the agent finishes",
+      "description": "Runs ESLint at the end of every agent turn and reports problems back to the agent.",
+      "trigger": "Stop",
+      "action": { "type": "command", "command": "npm run lint --silent" },
+      "timeout": 120
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Keep the API docs current",
+      "description": "After the agent edits a route file, asks it to update docs/API.md.",
+      "trigger": "PostFileSave",
+      "matcher": "src/routes/.*\\.ts$",
+      "action": {
+        "type": "agent",
+        "prompt": "You just changed a file in src/routes/. If an endpoint was added or its request or response changed, update docs/API.md to match: method, path, one sentence, an example request and an example response. If the API itself didn't change, do nothing."
+      }
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "flight-ops": {
+      "command": "node",
+      "args": ["mcp/flight-ops/server.mjs"]
+    },
+    "context7": {
+      "url": "https://mcp.context7.com/mcp"
+    }
+  }
+}
