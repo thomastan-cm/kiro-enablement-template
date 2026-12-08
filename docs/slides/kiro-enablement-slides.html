@@ -1,0 +1,1128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiro Enablement Session</title>
+<style>
+/* Colour tokens reuse the HSL values from kiro.dev's stylesheet (purple, "prey" greys, orange). */
+:root {
+  --purple-100: 263 100% 90%;
+  --purple-300: 264 100% 81%;
+  --purple-500: 264 100% 64%;   /* #9046FF, Kiro accent */
+  --purple-650: 263 59% 51%;
+  --purple-900: 264 64% 32%;
+  --prey-100: 260 12% 95%;
+  --prey-300: 263 7% 76%;
+  --prey-400: 260 6% 58%;
+  --prey-700: 266 13% 21%;
+  --prey-750: 264 12% 16%;
+  --prey-800: 270 12% 13%;
+  --prey-900: 266 14% 10%;
+  --orange-200: 32 100% 80%;
+  --orange-500: 31.65 100% 49.8%;
+
+  --bg: #000;
+  --text: hsl(0 0% 100%);
+  --muted: hsl(var(--prey-300));
+  --subtle: hsl(var(--prey-400));
+  --line: hsl(var(--prey-700));
+  --surface: hsl(var(--prey-900));
+  --surface-2: hsl(var(--prey-800));
+  --accent: hsl(var(--purple-500));
+  --accent-soft: hsl(var(--purple-300));
+  --accent-tint: hsl(var(--purple-100));
+  --orange: hsl(var(--orange-500));
+  --orange-soft: hsl(var(--orange-200));
+
+  --font: "AWS Diatype", "Amazon Ember", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  --mono: "AWS Diatype Rounded Semi Mono", "Fragment Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font-family: var(--font); }
+body { overflow: hidden; -webkit-font-smoothing: antialiased; }
+
+/* ---------- Stage: fixed 1600x900 canvas scaled to the window ---------- */
+.stage { position: absolute; left: 50%; top: 50%; width: 1600px; height: 900px; transform-origin: center center; }
+.slide {
+  position: absolute; inset: 0; display: none; flex-direction: column;
+  padding: 72px 104px 104px; overflow: hidden; font-size: 26px; line-height: 1.4;
+  background:
+    radial-gradient(1100px 560px at 92% -12%, hsl(var(--purple-500) / .20), transparent 62%),
+    radial-gradient(800px 500px at -10% 115%, hsl(var(--purple-900) / .35), transparent 60%),
+    var(--bg);
+}
+.slide.active { display: flex; }
+
+/* ---------- Type ---------- */
+.eyebrow { font-family: var(--mono); font-size: 18px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent-soft); margin: 0 0 18px; display: flex; gap: 16px; align-items: center; }
+h1 { font-size: 112px; line-height: 1; letter-spacing: -0.035em; margin: 0; font-weight: 700; }
+h2 { font-size: 58px; line-height: 1.08; letter-spacing: -0.025em; margin: 0 0 18px; font-weight: 700; }
+h3 { font-size: 30px; margin: 0 0 10px; letter-spacing: -0.01em; }
+p { margin: 0 0 14px; }
+.lead { font-size: 30px; color: var(--muted); max-width: 1180px; margin-bottom: 36px; }
+.muted { color: var(--muted); }
+.subtle { color: var(--subtle); }
+.accent { color: var(--accent-soft); }
+.grad { background: linear-gradient(92deg, #fff 10%, hsl(var(--purple-300)) 60%, hsl(var(--purple-500))); -webkit-background-clip: text; background-clip: text; color: transparent; }
+code, .mono { font-family: var(--mono); }
+code { font-size: .86em; background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 2px 9px; color: var(--accent-tint); white-space: nowrap; }
+pre.code { font-family: var(--mono); font-size: 19px; line-height: 1.5; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px 22px; margin: 8px 0 0; color: var(--accent-tint); white-space: pre; overflow: hidden; }
+pre.code .c { color: var(--subtle); }
+.prompt { font-size: 22px; color: var(--accent-tint); border-left: 3px solid var(--accent); padding: 6px 0 6px 16px; margin: 8px 0 4px; background: linear-gradient(90deg, hsl(var(--purple-500) / .12), transparent 80%); border-radius: 0 8px 8px 0; }
+.prompt::before { content: "\203A  "; color: var(--accent); font-family: var(--mono); }
+
+/* ---------- Chips ---------- */
+.chip { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 17px; letter-spacing: .02em; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); white-space: nowrap; }
+.chip.purple { border-color: hsl(var(--purple-500) / .6); color: var(--accent-tint); background: hsl(var(--purple-500) / .14); }
+.chip.orange { border-color: hsl(var(--orange-500) / .55); color: var(--orange-soft); background: hsl(var(--orange-500) / .12); }
+.chips { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* ---------- Layout helpers ---------- */
+.body { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.cols { display: grid; gap: 40px; grid-template-columns: 1fr 1fr; }
+.cols.c3 { grid-template-columns: repeat(3, 1fr); gap: 28px; }
+.cols.c-wide { grid-template-columns: 1.35fr 1fr; }
+.stack > * + * { margin-top: 18px; }
+.mt-auto { margin-top: auto; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 28px 30px; }
+.card.glow { border-color: hsl(var(--purple-500) / .55); background: linear-gradient(160deg, hsl(var(--purple-500) / .16), var(--surface) 55%); }
+.card.orange { border-color: hsl(var(--orange-500) / .45); background: linear-gradient(160deg, hsl(var(--orange-500) / .10), var(--surface) 55%); }
+.card h3 { display: flex; align-items: center; gap: 12px; }
+.card p { font-size: 22px; color: var(--muted); margin: 0 0 8px; }
+.card.tight { padding: 20px 26px; }
+.card.tight h3 { font-size: 26px; margin-bottom: 4px; }
+.card .k { font-family: var(--mono); font-size: 15px; letter-spacing: .12em; text-transform: uppercase; color: var(--subtle); margin-bottom: 10px; }
+.callout { display: flex; gap: 18px; align-items: center; font-size: 22px; padding: 18px 24px; border-radius: 16px; border: 1px dashed hsl(var(--purple-500) / .55); color: var(--muted); }
+.callout strong { color: var(--text); }
+
+/* ---------- Tables ---------- */
+table.tbl { width: 100%; border-collapse: collapse; font-size: 22px; }
+.tbl th { text-align: left; font-family: var(--mono); font-weight: 400; font-size: 15px; letter-spacing: .12em; text-transform: uppercase; color: var(--subtle); padding: 0 18px 14px 0; border-bottom: 1px solid var(--line); }
+.tbl td { padding: 13px 18px 13px 0; border-bottom: 1px solid var(--line); vertical-align: top; color: var(--muted); }
+.tbl td:first-child { color: var(--text); font-weight: 600; white-space: nowrap; }
+.tbl tr:last-child td { border-bottom: 0; }
+.tbl.compact td { padding: 10px 18px 10px 0; font-size: 21px; }
+.tbl .mono, .tbl code { font-size: 18px; }
+
+/* ---------- Numbered steps ---------- */
+ol.steps { list-style: none; counter-reset: s; margin: 0; padding: 0; }
+ol.steps > li { counter-increment: s; position: relative; padding-left: 64px; margin-bottom: 20px; min-height: 52px; font-size: 23px; color: var(--muted); }
+ol.steps > li strong { color: var(--text); font-weight: 600; }
+ol.steps > li::before { content: counter(s); position: absolute; left: 0; top: -2px; width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; font-family: var(--mono); font-size: 19px; color: #fff; background: var(--accent); box-shadow: 0 0 0 6px hsl(var(--purple-500) / .15); }
+ol.steps > li .t { font-family: var(--mono); font-size: 16px; color: var(--orange-soft); margin-left: 8px; }
+ol.steps.start-5 { counter-reset: s 4; }
+ol.steps > li.nostep { counter-increment: none; padding-left: 0; }
+ol.steps > li.nostep::before { display: none; }
+ul.ticks { list-style: none; margin: 0; padding: 0; }
+ul.ticks li { position: relative; padding-left: 40px; margin-bottom: 16px; color: var(--muted); font-size: 23px; }
+ul.ticks li strong { color: var(--text); }
+ul.ticks li::before { content: ""; position: absolute; left: 4px; top: 12px; width: 14px; height: 14px; border-radius: 4px; background: var(--accent); transform: rotate(45deg); }
+ul.boxes { list-style: none; margin: 0; padding: 0; }
+ul.boxes li { position: relative; padding-left: 42px; margin-bottom: 12px; font-size: 21px; color: var(--muted); }
+ul.boxes li::before { content: ""; position: absolute; left: 0; top: 4px; width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--subtle); }
+ul.boxes li.done { color: var(--subtle); }
+ul.boxes li.done::before { border-color: var(--accent); background: var(--accent); }
+ul.boxes li.done::after { content: ""; position: absolute; left: 7px; top: 8px; width: 6px; height: 11px; border: solid #fff; border-width: 0 3px 3px 0; transform: rotate(45deg); }
+ul.boxes li strong { color: var(--text); }
+
+/* ---------- Title slide ---------- */
+.title-slide { justify-content: space-between; }
+.brandrow { display: flex; align-items: center; gap: 22px; }
+.brandrow .icon { width: 72px; height: 72px; }
+.brandrow .wordmark { height: 44px; width: auto; color: #fff; }
+.title-meta { display: flex; gap: 14px; flex-wrap: wrap; }
+
+/* ---------- Section divider ---------- */
+.divider { justify-content: center; }
+.divider .num { font-family: var(--mono); font-size: 200px; line-height: .9; color: transparent; -webkit-text-stroke: 2px hsl(var(--purple-500) / .7); margin-bottom: 28px; }
+.divider h2 { font-size: 104px; letter-spacing: -0.035em; margin-bottom: 26px; }
+.divider .lead { font-size: 34px; color: var(--muted); max-width: 1200px; }
+
+/* ---------- Agenda timeline ---------- */
+.timeline { display: flex; gap: 8px; margin: 10px 0 34px; }
+.seg { flex-basis: 0; display: flex; flex-direction: column; min-width: 0; }
+.seg .bar { height: 84px; border-radius: 14px; display: flex; align-items: flex-end; padding: 10px 12px; font-family: var(--mono); font-size: 19px; color: #fff; }
+.seg .name { font-size: 20px; font-weight: 600; margin-top: 12px; white-space: nowrap; }
+.seg .time { font-family: var(--mono); font-size: 15px; color: var(--subtle); margin-top: 2px; white-space: nowrap; }
+.seg.intro .bar, .seg.wrap .bar { background: var(--surface-2); border: 1px solid var(--line); }
+.seg.ide .bar { background: hsl(var(--purple-500)); }
+.seg.cli .bar { background: hsl(var(--purple-650)); }
+.seg.buffer .bar { background: repeating-linear-gradient(135deg, var(--surface-2) 0 10px, var(--surface) 10px 20px); border: 1px solid var(--line); }
+.seg.crew .bar { background: hsl(var(--purple-300)); color: hsl(var(--prey-900)); }
+.seg.admin .bar { background: hsl(var(--orange-500)); color: #111; }
+
+/* ---------- Surfaces diagram ---------- */
+.surfaces { display: grid; grid-template-columns: repeat(6, 1fr); gap: 18px; }
+.surface { position: relative; text-align: center; padding: 22px 12px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); font-size: 22px; font-weight: 600; }
+.surface small { display: block; font-weight: 400; font-size: 16px; color: var(--subtle); margin-top: 4px; font-family: var(--mono); }
+.surface::after { content: ""; position: absolute; left: 50%; bottom: -30px; width: 2px; height: 30px; background: linear-gradient(var(--line), var(--accent)); }
+.harness { margin-top: 30px; border-radius: 16px; padding: 18px; text-align: center; font-family: var(--mono); font-size: 20px; letter-spacing: .1em; text-transform: uppercase; background: linear-gradient(90deg, hsl(var(--purple-900)), hsl(var(--purple-500)), hsl(var(--purple-900))); position: relative; }
+.harness::after { content: ""; position: absolute; left: 50%; bottom: -30px; width: 2px; height: 30px; background: var(--accent); }
+.kirodir { margin: 30px auto 0; width: 82%; display: flex; align-items: center; gap: 26px; padding: 24px 30px; }
+.kirodir .dir { font-family: var(--mono); font-size: 44px; color: var(--accent-soft); }
+
+/* ---------- Spec flow ---------- */
+.flow { display: grid; grid-template-columns: 1fr 56px 1fr 56px 1fr; align-items: stretch; }
+.flow .arrow { display: grid; place-items: center; color: var(--accent); font-size: 40px; }
+.flow .card .file { font-family: var(--mono); font-size: 24px; color: var(--accent-tint); margin-bottom: 10px; }
+.waves { display: grid; grid-template-columns: auto 1fr 40px 1fr 40px 1fr; align-items: center; gap: 14px; margin-top: 30px; }
+.wave { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; }
+.wave .k { font-family: var(--mono); font-size: 14px; letter-spacing: .12em; text-transform: uppercase; color: var(--subtle); margin-bottom: 8px; }
+.wave .task { font-size: 18px; padding: 7px 12px; border-radius: 10px; background: hsl(var(--purple-500) / .16); border: 1px solid hsl(var(--purple-500) / .45); margin-top: 6px; color: var(--accent-tint); }
+.waves .arrow { color: var(--accent); text-align: center; font-size: 30px; }
+
+/* ---------- Feature map ---------- */
+.fmap { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.fmap .card { padding: 18px 26px 10px; }
+.fitem { display: flex; gap: 16px; align-items: baseline; font-size: 19px; padding: 6px 0; border-bottom: 1px solid var(--line); color: var(--muted); }
+.fitem:last-child { border-bottom: 0; }
+.fitem b { color: var(--text); min-width: 168px; font-weight: 600; }
+.fmap-row { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 18px; }
+.fmap-row .card { padding: 16px 26px; display: flex; gap: 18px; align-items: center; font-size: 19px; color: var(--muted); }
+.fmap-row .card b { color: var(--text); white-space: nowrap; }
+
+/* ---------- MCP diagram ---------- */
+.mcpflow { display: grid; grid-template-columns: 1fr 150px 1.25fr 150px 1fr; align-items: center; margin: 4px 0 26px; }
+.node { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 20px 22px; text-align: center; }
+.node.glow { border-color: hsl(var(--purple-500) / .6); background: linear-gradient(160deg, hsl(var(--purple-500) / .18), var(--surface) 60%); }
+.node .t { font-size: 24px; font-weight: 600; }
+.node .s { font-family: var(--mono); font-size: 15px; color: var(--subtle); margin-top: 6px; }
+.wire { position: relative; height: 2px; background: var(--accent); margin: 0 8px; }
+.wire span { position: absolute; left: 50%; top: -30px; transform: translateX(-50%); font-family: var(--mono); font-size: 14px; color: var(--accent-soft); white-space: nowrap; }
+.wire::before, .wire::after { content: ""; position: absolute; top: -5px; width: 0; height: 0; border-top: 6px solid transparent; border-bottom: 6px solid transparent; }
+.wire::after { right: -2px; border-left: 9px solid var(--accent); }
+.wire::before { left: -2px; border-right: 9px solid var(--accent); }
+
+/* ---------- Dense step lists ---------- */
+ol.steps.tight > li { font-size: 21px; margin-bottom: 12px; min-height: 46px; }
+ol.steps.tight .prompt { font-size: 19px; padding: 4px 0 4px 14px; margin: 6px 0 2px; }
+ol.steps.tight pre.code { font-size: 17px; padding: 12px 16px; }
+
+/* ---------- Footer, progress, notes, HUD ---------- */
+.slide-footer { position: absolute; left: 104px; right: 104px; bottom: 34px; display: flex; justify-content: space-between; align-items: center; font-family: var(--mono); font-size: 15px; letter-spacing: .08em; color: var(--subtle); text-transform: uppercase; }
+.slide-footer .brand { display: flex; align-items: center; gap: 10px; }
+.slide-footer .brand svg { width: 22px; height: 22px; }
+.notes { display: none; }
+
+#progress { position: fixed; left: 0; top: 0; height: 3px; background: var(--accent); width: 0; transition: width .25s ease; z-index: 10; }
+#notes-panel { position: fixed; left: 0; right: 0; bottom: 0; max-height: 42vh; overflow: auto; background: hsl(var(--prey-900) / .97); border-top: 1px solid hsl(var(--purple-500) / .6); padding: 18px 28px 22px; font-size: 18px; line-height: 1.5; color: var(--muted); z-index: 20; display: none; backdrop-filter: blur(6px); }
+#notes-panel.open { display: block; }
+#notes-panel .nt { font-family: var(--mono); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent-soft); margin-bottom: 8px; display: flex; justify-content: space-between; }
+#notes-panel p, #notes-panel li { margin: 0 0 6px; }
+#notes-panel ul { margin: 0; padding-left: 20px; }
+#notes-panel strong { color: var(--text); }
+#hud { position: fixed; right: 18px; bottom: 18px; display: flex; gap: 8px; z-index: 30; opacity: 0; transition: opacity .3s; }
+#hud.show { opacity: 1; }
+#hud button { font-family: var(--mono); font-size: 13px; color: var(--muted); background: hsl(var(--prey-900) / .9); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; cursor: pointer; }
+#hud button:hover { color: #fff; border-color: var(--accent); }
+#help { position: fixed; inset: 0; display: none; place-items: center; background: rgba(0,0,0,.7); z-index: 40; }
+#help.open { display: grid; }
+#help .box { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 26px 32px; font-size: 17px; color: var(--muted); min-width: 420px; }
+#help kbd { font-family: var(--mono); font-size: 14px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; color: #fff; margin-right: 10px; }
+#help .row { margin: 8px 0; }
+
+@media print {
+  @page { size: 1600px 900px; margin: 0; }
+  html, body { height: auto; overflow: visible; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .stage { position: static; transform: none !important; width: 1600px; height: auto; }
+  .slide { display: flex !important; position: relative; height: 900px; break-after: page; page-break-after: always; }
+  #progress, #notes-panel, #hud, #help { display: none !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- Kiro icon and wordmark, from kiro.dev -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="kiro-icon" viewBox="0 0 1200 1200">
+    <rect width="1200" height="1200" rx="260" fill="#9046FF"/>
+    <path d="M398.554 818.914C316.315 1001.03 491.477 1046.74 620.672 940.156C658.687 1059.66 801.052 970.473 852.234 877.795C964.787 673.567 919.318 465.357 907.64 422.374C827.637 129.443 427.623 128.946 358.8 423.865C342.651 475.544 342.402 534.18 333.458 595.051C328.986 625.86 325.507 645.488 313.83 677.785C306.873 696.424 297.68 712.819 282.773 740.645C259.915 783.881 269.604 867.113 387.87 823.883L399.051 818.914H398.554Z" fill="white"/>
+    <path d="M636.123 549.353C603.328 549.353 598.359 510.097 598.359 486.742C598.359 465.623 602.086 448.977 609.293 438.293C615.504 428.852 624.697 424.131 636.123 424.131C647.555 424.131 657.492 428.852 664.447 438.541C672.398 449.474 676.623 466.12 676.623 486.742C676.623 525.998 661.471 549.353 636.375 549.353H636.123Z" fill="black"/>
+    <path d="M771.24 549.353C738.445 549.353 733.477 510.097 733.477 486.742C733.477 465.623 737.203 448.977 744.41 438.293C750.621 428.852 759.814 424.131 771.24 424.131C782.672 424.131 792.609 428.852 799.564 438.541C807.516 449.474 811.74 466.12 811.74 486.742C811.74 525.998 796.588 549.353 771.492 549.353H771.24Z" fill="black"/>
+  </symbol>
+  <symbol id="kiro-wordmark" viewBox="0 0 137 43">
+    <g fill="currentColor"><path d="M47.58 0c-2.26 0-4.12.76-5.37 2.19q-1.84 2.1-1.84 5.83v26.96q0 3.67 1.78 5.73.95 1.21 2.62 1.82 1.16.48 2.8.47c2.3 0 4.17-.75 5.45-2.18q1.88-2.11 1.88-5.84V8.02q-.01-3.74-1.88-5.84C51.74.75 49.86 0 47.58 0m5.03 34.98q0 2.9-1.32 4.38-1.26 1.41-3.71 1.41-1.21 0-1.94-.3l-.04-.01a3.5 3.5 0 0 1-1.64-1.12l-.05-.06q-1.25-1.43-1.26-4.3V8.02q0-2.9 1.3-4.39 1.22-1.4 3.63-1.4c1.6 0 2.88.47 3.71 1.4q1.32 1.49 1.32 4.39zm29.18-24.04q-1.32-1.2-3.95-1.2h-6.68v8.55h6.68c4.5 0 5.17-2.66 5.17-4.25a4 4 0 0 0-1.22-3.1m-3.95 5.12h-4.4v-4.1h4.4c2.67 0 2.89 1.08 2.89 2.08s-.35 2.03-2.89 2.03"/><path d="M93.43 21.46a14 14 0 0 0 1.85-7.42c0-4.84-1.72-8.53-5.1-10.95C87.3 1.04 83.37 0 78.51 0H66.2c-2.24 0-4.08.77-5.32 2.22-1.2 1.4-1.81 3.4-1.81 5.9v26.77q0 3.76 1.81 5.89C62.12 42.23 63.96 43 66.2 43s4.13-.76 5.4-2.21q1.84-2.13 1.85-5.9v-6.86h1.62l6.32 10.88c1.08 1.9 2.82 4.09 6.65 4.09 2.76 0 5.06-1.3 6.3-3.58a7.8 7.8 0 0 0-.65-8.17l-4.1-5.91a12 12 0 0 0 3.84-3.88m-6 2.53-1.13.58 5.5 7.92a5.6 5.6 0 0 1 .52 5.89 4.7 4.7 0 0 1-4.28 2.4c-1.79 0-3.26-.51-4.65-2.96L76.4 25.8h-5.24v9.09q0 2.95-1.3 4.46-1.25 1.41-3.66 1.42-2.38 0-3.56-1.41-1.28-1.5-1.28-4.47V8.11q0-2.96 1.28-4.47 1.21-1.41 3.56-1.41h12.32c4.3 0 7.87.92 10.3 2.66 2.77 1.98 4.17 5.06 4.17 9.15 0 4.71-1.87 8.06-5.56 9.95m43.9-18.25C127.8 2.04 122.78 0 117.23 0c-5.56 0-10.44 1.94-13.9 5.62-3.59 3.82-5.48 9.3-5.48 15.88s1.9 12.06 5.48 15.88c3.46 3.67 8.27 5.62 13.9 5.62s10.56-2.04 14.1-5.74c3.71-3.88 5.67-9.33 5.67-15.76s-1.96-11.88-5.67-15.76m-1.67 30a16 16 0 0 1-5.52 3.74 18 18 0 0 1-6.92 1.3c-4.97 0-9.2-1.7-12.2-4.9-3.2-3.4-4.89-8.38-4.89-14.38s1.69-10.98 4.88-14.37c3.02-3.2 7.24-4.9 12.21-4.9q3.72 0 6.92 1.3a16 16 0 0 1 5.52 3.73c3.3 3.46 5.06 8.38 5.06 14.24s-1.75 10.78-5.06 14.24"/><path d="M117.22 9.95a7 7 0 0 0-6 3.07c-1.38 1.98-2.08 4.84-2.08 8.48q0 5.47 2.07 8.45a7 7 0 0 0 6.01 3.1 7.5 7.5 0 0 0 6.2-3.06c1.52-2.04 2.3-4.9 2.3-8.49 0-3.6-.78-6.48-2.31-8.51a7.5 7.5 0 0 0-6.19-3.04m0 20.88c-5.04 0-5.8-5.85-5.8-9.33 0-3.15.58-5.64 1.69-7.23a4.8 4.8 0 0 1 4.11-2.1c1.77 0 3.28.72 4.35 2.14 1.21 1.61 1.86 4.1 1.86 7.19 0 5.84-2.32 9.33-6.2 9.33M29.83 0a6.5 6.5 0 0 1 6.08 3.9c1.08 2.6.3 5.5-2.1 7.79l-7.36 6.91 9.08 12.76a7.6 7.6 0 0 1 .71 8 7.1 7.1 0 0 1-6.4 3.64c-3.87 0-5.63-2.16-6.73-4.04l-6.57-11.03-2.24 2.1v4.95C14.3 40 11.54 43 7.1 43S0 40 0 34.98V8.02C0 3 2.58 0 7.1 0c4.5 0 7.2 3 7.2 8.02v4.6q.73-.75 1.45-1.45l7.19-7.3q.32-.3.61-.62C25.18 1.58 26.72 0 29.83 0M7.1 2.23c-3.97 0-4.8 3.15-4.8 5.79v26.96c0 2.64.73 5.8 4.8 5.8s4.93-3.16 4.93-5.8V29.1l5.02-4.75 8.06 13.5c1.02 1.76 2.21 2.92 4.73 2.92 1.96 0 3.56-.88 4.39-2.43.93-1.73.7-3.91-.57-5.7l-10.2-14.33 8.75-8.23c1.7-1.62 2.3-3.62 1.58-5.34a4.2 4.2 0 0 0-3.96-2.52c-2.13 0-3.07.96-4.62 2.56l-.63.64-.03.03v-.01l-10.63 10.7h-1.9V8.03c0-2.64-.95-5.8-4.93-5.8"/></g>
+  </symbol>
+</svg>
+
+<div id="progress"></div>
+
+<div class="stage" id="stage">
+
+<!-- Title -->
+<section class="slide title-slide" data-nofooter>
+  <div class="brandrow">
+    <svg class="icon"><use href="#kiro-icon"/></svg>
+    <svg class="wordmark" viewBox="0 0 137 43" width="141" height="44"><use href="#kiro-wordmark"/></svg>
+  </div>
+  <div>
+    <p class="eyebrow">Enablement session</p>
+    <h1>Building with <span class="grad">Kiro</span></h1>
+    <p class="lead" style="margin-top:28px">Every Kiro feature, one demo app: Kiro IDE, Kiro CLI, Kiro Crew and the Kiro Admin page in 90 minutes.</p>
+  </div>
+  <div class="title-meta">
+    <span class="chip purple">8 December 2026</span>
+    <span class="chip">90 minutes</span>
+    <span class="chip">5 attendees</span>
+    <span class="chip">Demo app: Ghostwing Air</span>
+  </div>
+  <aside class="notes">
+    <p><strong>0:00 · Welcome (8 min for the first six slides).</strong></p>
+    <ul>
+      <li>Quick round: name, team, and what you hope to use Kiro for.</li>
+      <li>Check everyone is signed in to the Kiro IDE and Kiro CLI, and has run <code>npm install</code>. If not, pair them up for the hands-on.</li>
+      <li>Press N to hide these notes.</li>
+    </ul>
+  </aside>
+</section>
+
+<!-- Outcomes -->
+<section class="slide" data-section="Welcome">
+  <p class="eyebrow">Today</p>
+  <h2>By the end, you can…</h2>
+  <div class="body cols c-wide" style="margin-top:22px">
+    <ol class="steps">
+      <li><strong>Plan with specs</strong>: write a feature spec and fix a bug with a Bugfix spec</li>
+      <li><strong>Shape the agent</strong> with steering, hooks, skills and Powers</li>
+      <li><strong>Connect an MCP server</strong> and use custom agents in Kiro CLI</li>
+      <li><strong>Say when to use Kiro Crew</strong> instead of an IDE or CLI session</li>
+      <li><strong>Know the admin controls</strong> in the Kiro console</li>
+    </ol>
+    <div class="stack">
+      <div class="card">
+        <div class="k">Format</div>
+        <table class="tbl compact">
+          <tr><td>Live demo</td><td>~55%</td></tr>
+          <tr><td>Hands-on</td><td>~30%</td></tr>
+          <tr><td>Q&amp;A</td><td>~15%</td></tr>
+        </table>
+      </div>
+      <div class="card glow">
+        <div class="k">Hands-on</div>
+        <p style="color:var(--text)">Kiro IDE and Kiro CLI, on the Ghostwing Air repo.</p>
+        <p>Crew and the Admin page are demo only.</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Everyone will touch the IDE and CLI themselves. Crew and the Admin page are shown, not tried, because they need team and admin setup.</p>
+  </aside>
+</section>
+
+<!-- One agent -->
+<section class="slide" data-section="Welcome">
+  <p class="eyebrow">The big idea</p>
+  <h2>One agent. Every surface.</h2>
+  <p class="lead">Every Kiro surface runs the same agent and reads the same <code>.kiro/</code> folder. Set something up once and it works everywhere.</p>
+  <div class="body">
+    <div class="surfaces">
+      <div class="surface">Kiro IDE<small>plan + build</small></div>
+      <div class="surface">VS Code<small>extension</small></div>
+      <div class="surface">Kiro CLI<small>terminal + CI</small></div>
+      <div class="surface">Kiro Web<small>cloud sessions</small></div>
+      <div class="surface">Mobile<small>on the go</small></div>
+      <div class="surface">Kiro Crew<small>runs on the CLI</small></div>
+    </div>
+    <div class="harness">One unified agent harness</div>
+    <div class="card glow kirodir">
+      <div class="dir">.kiro/</div>
+      <div>
+        <p style="margin:0 0 12px;color:var(--muted);font-size:21px">Lives in your repo, so it travels with the code:</p>
+        <div class="chips">
+          <span class="chip purple">steering</span><span class="chip purple">specs</span><span class="chip purple">hooks</span>
+          <span class="chip purple">custom agents</span><span class="chip purple">skills</span><span class="chip purple">MCP servers</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p><strong>The one idea to land today.</strong> Steering, specs, hooks, skills and MCP settings made in the IDE also work in the CLI and in Crew.</p>
+    <p>We prove it in the CLI block: the CLI picks up the steering and hooks we build in the IDE block.</p>
+  </aside>
+</section>
+
+<!-- Meet Ghostwing Air -->
+<section class="slide" data-section="Welcome">
+  <p class="eyebrow">The demo app</p>
+  <h2>Meet Ghostwing Air</h2>
+  <p class="lead">A made-up airline with a small TypeScript booking API. Today it's having a bad day: fog in San Francisco, snow in Boston and a cancelled flight.</p>
+  <div class="body cols" style="grid-template-columns:1fr 1.5fr;gap:36px">
+    <div class="card glow">
+      <div class="k">The API</div>
+      <ul class="ticks" style="margin-top:6px">
+        <li><strong>Search</strong> flights across 6 airports</li>
+        <li><strong>Price</strong> a trip in integer cents</li>
+        <li><strong>Book</strong> seats and get a reference</li>
+        <li><strong>Cancel</strong> and release the seats</li>
+      </ul>
+      <p class="subtle mono" style="font-size:16px;margin-top:6px">Express 5 · Vitest · 19 tests</p>
+    </div>
+    <div class="card">
+      <div class="k">Today's disruptions · from the flight-ops MCP server</div>
+      <table class="tbl compact">
+        <tr><th>Flight</th><th>Route</th><th>Status</th><th>Why</th></tr>
+        <tr><td>GW101</td><td>SFO → JFK</td><td>Delayed 45 min</td><td>Fog</td></tr>
+        <tr><td>GW205</td><td>SEA → BOS</td><td><span style="color:var(--orange-soft)">Cancelled</span></td><td>Maintenance</td></tr>
+        <tr><td>GW420</td><td>SFO → SEA</td><td>Delayed 3 h 20 min</td><td>Fog</td></tr>
+        <tr><td>GW512</td><td>BOS → JFK</td><td>Delayed 25 min</td><td>Snow</td></tr>
+      </table>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Every Kiro feature solves one part of this bad day. The app is deliberately small so attendees can read all of it.</p>
+    <p>There's also a bug: the API sells more seats than the plane has (BUG-201). Attendees fix it in the IDE hands-on.</p>
+  </aside>
+</section>
+
+<!-- Feature map -->
+<section class="slide" data-section="Welcome">
+  <p class="eyebrow">Feature map</p>
+  <h2>Every Kiro feature, one story</h2>
+  <div class="body" style="margin-top:8px">
+    <div class="fmap">
+      <div class="card">
+        <div class="k">Kiro IDE · 0:08</div>
+        <div class="fitem"><b>Steering</b>House rules: JSON errors, money in cents</div>
+        <div class="fitem"><b>Feature spec</b>Passengers choose their seats</div>
+        <div class="fitem"><b>Bugfix spec</b>BUG-201: overbooking</div>
+        <div class="fitem"><b>Correctness</b>Property tests for fare quotes</div>
+        <div class="fitem"><b>Hooks</b>Tests on save; fare-table guard</div>
+        <div class="fitem"><b>Powers</b>Stripe payments; airline-ops</div>
+        <div class="fitem"><b>Checkpoints</b>Undo a bad change</div>
+      </div>
+      <div class="card">
+        <div class="k">Kiro CLI · 0:33</div>
+        <div class="fitem"><b>Shared .kiro/</b>The IDE's setup works here too</div>
+        <div class="fitem"><b>MCP</b>flight-ops: live delays</div>
+        <div class="fitem"><b>Skills</b><code>/add-endpoint</code></div>
+        <div class="fitem"><b>Custom agents</b>ops-analyst, booking-reviewer</div>
+        <div class="fitem"><b>Sub-agents</b><code>/spawn</code> writes tests</div>
+        <div class="fitem"><b>Kiroignore</b>Passenger data stays private</div>
+        <div class="fitem"><b>Headless</b>A CI job lists TODOs</div>
+      </div>
+    </div>
+    <div class="fmap-row">
+      <div class="card"><span class="chip purple">Crew · 0:58</span><span><b>Schedules + MCP:</b> a weekday 9am disruption report</span></div>
+      <div class="card orange"><span class="chip orange">Admin · 1:13</span><span><b>Governance:</b> MCP switch, allow-list, API keys</span></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>This is the map for the whole session. Come back to it if someone asks "where does X fit?"</p>
+    <p>The same table is in the repo README.</p>
+  </aside>
+</section>
+
+<!-- Agenda -->
+<section class="slide" data-section="Welcome">
+  <p class="eyebrow">Run of show · 90 minutes</p>
+  <h2>Agenda</h2>
+  <div class="timeline">
+    <div class="seg intro" style="flex-grow:8"><div class="bar">8</div><div class="name">Welcome</div><div class="time">0:00</div></div>
+    <div class="seg ide" style="flex-grow:25"><div class="bar">25 min</div><div class="name">Kiro IDE</div><div class="time">0:08–0:33</div></div>
+    <div class="seg cli" style="flex-grow:20"><div class="bar">20 min</div><div class="name">Kiro CLI</div><div class="time">0:33–0:53</div></div>
+    <div class="seg buffer" style="flex-grow:5"><div class="bar">5</div><div class="name">Break</div><div class="time">0:53</div></div>
+    <div class="seg crew" style="flex-grow:15"><div class="bar">15 min</div><div class="name">Kiro Crew</div><div class="time">0:58–1:13</div></div>
+    <div class="seg admin" style="flex-grow:10"><div class="bar">10</div><div class="name">Admin page</div><div class="time">1:13–1:23</div></div>
+    <div class="seg wrap" style="flex-grow:7"><div class="bar">7</div><div class="name">Wrap-up</div><div class="time">1:23–1:30</div></div>
+  </div>
+  <table class="tbl compact">
+    <tr><th>Block</th><th>Format</th><th>What you do</th></tr>
+    <tr><td>Kiro IDE</td><td>14 demo · 9 hands-on · 2 debrief</td><td>Add steering, fix BUG-201 with a Bugfix spec, try a Power</td></tr>
+    <tr><td>Kiro CLI</td><td>10 demo · 8 hands-on · 2 debrief</td><td>Connect the MCP server, run a skill, test .kiroignore</td></tr>
+    <tr><td>Kiro Crew</td><td>Demo</td><td>Suggest a team job for a crew</td></tr>
+    <tr><td>Admin page</td><td>Demo</td><td>Say which controls your team needs</td></tr>
+  </table>
+  <aside class="notes">
+    <p><strong>If a block runs over, cut the Admin demo first</strong> (keep Dashboard and Settings only).</p>
+  </aside>
+</section>
+
+<!-- IDE divider -->
+<section class="slide divider" data-section="Kiro IDE">
+  <div class="num">01</div>
+  <p class="eyebrow"><span class="chip orange">0:08 – 0:33</span><span>25 minutes</span></p>
+  <h2>Kiro IDE</h2>
+  <p class="lead">Kiro plans before it codes, and follows your team's rules while it does. Specs, steering, hooks and Powers.</p>
+  <aside class="notes"><p>Open the Ghostwing Air repo in the Kiro IDE on <code>main</code> before switching to this slide.</p></aside>
+</section>
+
+<!-- IDE features -->
+<section class="slide" data-section="Kiro IDE">
+  <p class="eyebrow">Kiro IDE</p>
+  <h2>What we'll cover</h2>
+  <div class="body" style="margin-top:10px">
+    <table class="tbl compact">
+      <tr><th>Feature</th><th>What it does</th><th>Where it lives</th></tr>
+      <tr><td>Specs</td><td>Feature specs (Requirements-First or Design-First), Bugfix specs and Quick Spec</td><td><code>.kiro/specs/&lt;name&gt;/</code></td></tr>
+      <tr><td>Steering</td><td>Rules the agent follows. Modes: <code>always</code> <code>fileMatch</code> <code>auto</code> <code>manual</code></td><td><code>.kiro/steering/*.md</code></td></tr>
+      <tr><td>Hooks</td><td>Run a command or prompt when something happens. Can block a tool call</td><td><code>.kiro/hooks/*.json</code></td></tr>
+      <tr><td>Powers</td><td>Installable bundles of skills, steering and MCP tools that switch on by keyword</td><td>Powers panel</td></tr>
+      <tr><td>Checkpoints</td><td>Undo the agent's changes or branch a conversation</td><td>Chat pane</td></tr>
+      <tr><td>Correctness</td><td>Property-based tests generated from a spec's requirements (IDE only)</td><td>Spec view</td></tr>
+    </table>
+  </div>
+  <aside class="notes">
+    <p>Point at the "Where it lives" column: everything is a file in the repo, so it can be reviewed in a PR and shared with the team.</p>
+    <p>Correctness is worth a mention for <code>quoteFare</code>: properties like "the total is never less than the base fare" suit property-based tests.</p>
+  </aside>
+</section>
+
+<!-- Know-how comparison -->
+<section class="slide" data-section="Kiro IDE">
+  <p class="eyebrow">Giving the agent know-how</p>
+  <h2>Steering, skills, Powers or MCP?</h2>
+  <div class="body" style="margin-top:12px">
+    <table class="tbl">
+      <tr><th></th><th>Steering</th><th>Skills</th><th>Powers</th><th>MCP</th></tr>
+      <tr><td>What it is</td><td>Project rules in Markdown</td><td>A step-by-step procedure (<code>SKILL.md</code>)</td><td>A bundle of skills, steering and MCP tools</td><td>Tools and data from another system</td></tr>
+      <tr><td>When it loads</td><td>Always, by file match, by topic, or on request</td><td>When your request matches it, or <code>/name</code></td><td>When you use its keywords</td><td>When the server connects</td></tr>
+      <tr><td>Ghostwing Air</td><td><code>money.md</code> for <code>src/pricing/</code></td><td><code>add-endpoint</code></td><td><code>airline-ops</code>, Stripe</td><td><code>flight-ops</code></td></tr>
+    </table>
+    <p class="subtle mt-auto" style="font-size:20px">Rule of thumb: standards are steering, procedures are skills, outside systems are MCP, and a Power packages them to share.</p>
+  </div>
+  <aside class="notes">
+    <p>This is the slide people screenshot. Skills follow the open Agent Skills standard; Powers follow the Agent Plugins format, so both work with other agent tools.</p>
+  </aside>
+</section>
+
+<!-- Specs flow -->
+<section class="slide" data-section="Kiro IDE">
+  <p class="eyebrow">Specs</p>
+  <h2>Plan, review, then build</h2>
+  <div class="body" style="margin-top:14px">
+    <div class="flow">
+      <div class="card"><div class="file">requirements.md</div><p>User stories and acceptance criteria. A Bugfix spec writes <code>bugfix.md</code> instead: current, expected and unchanged behaviour.</p></div>
+      <div class="arrow">→</div>
+      <div class="card"><div class="file">design.md</div><p>Architecture, sequence diagrams, error handling and testing strategy.</p></div>
+      <div class="arrow">→</div>
+      <div class="card glow"><div class="file">tasks.md</div><p>Small, trackable tasks. Run one at a time, or run all.</p></div>
+    </div>
+    <div class="waves" style="grid-template-columns:auto 1fr 32px 0.8fr 32px 1fr 32px 0.8fr">
+      <div class="subtle mono" style="font-size:16px;letter-spacing:.1em;text-transform:uppercase;line-height:1.3">Run all<br>tasks</div>
+      <div class="wave"><div class="k">Wave 1</div><div class="task">1 · Seat layouts</div><div class="task">3 · Validate seats</div></div>
+      <div class="arrow">→</div>
+      <div class="wave"><div class="k">Wave 2</div><div class="task">2 · Seat store</div></div>
+      <div class="arrow">→</div>
+      <div class="wave"><div class="k">Wave 3</div><div class="task">4 · Seat map API</div><div class="task">5 · Booking flow</div></div>
+      <div class="arrow">→</div>
+      <div class="wave"><div class="k">Wave 4</div><div class="task">6 · Tests + docs</div></div>
+    </div>
+    <p class="subtle mt-auto" style="font-size:19px">Kiro builds a dependency graph from <code>tasks.md</code> and runs independent tasks at the same time. Example: the seat-selection spec.</p>
+  </div>
+  <aside class="notes">
+    <p>The review step is the point: the team comments on requirements and design before any code exists. Use the <strong>Review</strong> button on a spec document to leave line comments and send them back to Kiro.</p>
+    <p>Quick Spec skips the approval gates for well-understood features.</p>
+  </aside>
+</section>
+
+<!-- Hooks -->
+<section class="slide" data-section="Kiro IDE">
+  <p class="eyebrow">Hooks</p>
+  <h2>Four hooks keep Ghostwing Air safe</h2>
+  <p class="lead" style="margin-bottom:22px">A hook runs a shell command or an agent prompt when something happens. Hooks live in <code>.kiro/hooks/</code> and run in the IDE and CLI.</p>
+  <div class="body">
+    <table class="tbl compact">
+      <tr><th>Hook</th><th>Trigger</th><th>What it does</th></tr>
+      <tr><td>Run tests on save</td><td>File save, <code>src/**.ts</code></td><td>Runs <code>npm test</code> after every agent edit</td></tr>
+      <tr><td>Protect the fare table</td><td>Pre tool use, write tools</td><td><strong style="color:var(--text)">Blocks</strong> edits to <code>fareTable.ts</code> and tells the agent why</td></tr>
+      <tr><td>Keep the API docs current</td><td>File save, <code>src/routes/</code></td><td>Prompts the agent to update <code>docs/API.md</code></td></tr>
+      <tr><td>Lint when done</td><td>Agent stop</td><td>Runs ESLint; failures go back to the agent</td></tr>
+    </table>
+    <p class="subtle mt-auto" style="font-size:19px">Other triggers: prompt submit, session start, file create and delete, before and after a spec task, post tool use.</p>
+  </div>
+  <aside class="notes">
+    <p>The guard is a <code>PreToolUse</code> hook. Its script exits with code 2 when the tool input mentions <code>fareTable</code>; Kiro blocks the call and sends the script's message to the agent.</p>
+    <p>All four are on the <code>kiro-prepared</code> branch. We create the first one live.</p>
+  </aside>
+</section>
+
+<!-- IDE demo -->
+<section class="slide" data-section="Kiro IDE">
+  <p class="eyebrow"><span>Live demo</span><span class="chip orange">14 min</span></p>
+  <h2>Kiro IDE demo</h2>
+  <div class="body cols" style="margin-top:6px;gap:44px">
+    <ol class="steps tight">
+      <li><strong>Steering</strong> <span class="t">2 min</span><br>Steering → Generate Steering Docs, then:
+        <div class="prompt">Create a steering file for src/pricing/: money is integer cents, and nobody edits fareTable.ts.</div></li>
+      <li><strong>Feature spec</strong> <span class="t">5 min</span><br>Specs → + → Feature → Requirements-First
+        <div class="prompt">Let passengers choose their seats when they book.</div>
+        Review, comment, approve, run task 1</li>
+    </ol>
+    <ol class="steps tight" style="counter-reset:s 2">
+      <li><strong>Hooks</strong> <span class="t">4 min</span>
+        <div class="prompt">Create a hook that runs npm test when you save a TypeScript file in src/.</div>
+        Copy the prepared guard, then:
+        <div class="prompt">Raise the checked bag fee to $40.</div></li>
+      <li><strong>Powers</strong> <span class="t">3 min</span><br>Install Stripe, then import <code>powers/airline-ops</code>
+        <div class="prompt">GW205 is cancelled. What do we owe its passengers?</div></li>
+    </ol>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Step 2 seat rows: business 1–3, premium 4–8, economy the rest. Fallback: <code>git checkout kiro-prepared -- .kiro/specs/seat-selection</code>.</li>
+      <li>Step 3: copy the guard with <code>git checkout kiro-prepared -- .kiro/hooks scripts/hooks</code>. The bag-fee edit is blocked by the hook.</li>
+      <li>Step 4: ask Stripe "How should we take card payment when a booking is created?" first. For airline-ops, use Powers → Add Custom Power → Import power from a folder. It should switch on because you said "cancelled", and recommend GW207 or a refund.</li>
+    </ul>
+  </aside>
+</section>
+
+<!-- IDE hands-on -->
+<section class="slide" data-section="Kiro IDE">
+  <p class="eyebrow"><span>Your turn</span><span class="chip orange">9 min</span></p>
+  <h2>Hands-on: Kiro IDE</h2>
+  <div class="body">
+    <div class="cols c3" style="margin-top:10px">
+      <div class="card glow">
+        <div class="k">1 · Steering</div>
+        <h3>Add a money rule</h3>
+        <p>Create a steering file that applies only to <code>src/pricing/</code>. Check its <code>inclusion</code> setting.</p>
+      </div>
+      <div class="card glow">
+        <div class="k">2 · Bugfix spec</div>
+        <h3>Fix BUG-201</h3>
+        <p>Specs → + → Bug. Paste <code>docs/issues/BUG-201</code>. Read <code>bugfix.md</code>, approve, run the tasks.</p>
+        <p style="color:var(--text)">Done when 3 passengers on GW205 get a 409.</p>
+      </div>
+      <div class="card">
+        <div class="k">3 · Optional</div>
+        <h3>Try a Power</h3>
+        <p>Import <code>powers/airline-ops</code>, then ask what GW205's passengers are owed.</p>
+      </div>
+    </div>
+    <div class="callout mt-auto"><span class="chip purple">Debrief · 2 min</span><span><strong>Which of your team's rules would be steering, and which a skill?</strong></span></div>
+  </div>
+  <aside class="notes">
+    <p>Full instructions are in <code>docs/EXERCISES.md</code>. The usual sticking point is approving each spec phase.</p>
+    <p>BUG-201 root cause is in the answer key: <code>git show kiro-prepared:docs/ANSWER-KEY.md</code>.</p>
+  </aside>
+</section>
+
+<!-- CLI divider -->
+<section class="slide divider" data-section="Kiro CLI">
+  <div class="num">02</div>
+  <p class="eyebrow"><span class="chip orange">0:33 – 0:53</span><span>20 minutes</span></p>
+  <h2>Kiro CLI</h2>
+  <p class="lead">The same agent, in your terminal. Kiro CLI 3.0 and later uses the same V3 harness, so the steering and hooks from the IDE block already work here.</p>
+  <aside class="notes"><p>Switch to a terminal in the same repo folder. Keep the IDE's <code>.kiro/</code> changes in place.</p></aside>
+</section>
+
+<!-- CLI cheat sheet -->
+<section class="slide" data-section="Kiro CLI">
+  <p class="eyebrow">Kiro CLI</p>
+  <h2>Cheat sheet</h2>
+  <div class="body" style="margin-top:6px">
+    <table class="tbl compact">
+      <tr><th>To…</th><th>Run</th></tr>
+      <tr><td>Start a session in a repo</td><td><code>kiro-cli</code></td></tr>
+      <tr><td>Pick a model and effort</td><td><code>/model</code></td></tr>
+      <tr><td>Check MCP servers</td><td><code>/mcp</code></td></tr>
+      <tr><td>Run a skill</td><td><code>/add-endpoint &lt;what to add&gt;</code></td></tr>
+      <tr><td>Use a custom agent</td><td><code>/agent list</code> <code>/agent swap &lt;name&gt;</code></td></tr>
+      <tr><td>Create a custom agent</td><td><code>/agent create &lt;name&gt;</code></td></tr>
+      <tr><td>Run a parallel session</td><td><code>/spawn --name &lt;label&gt; &lt;task&gt;</code> then <code>Ctrl+G</code></td></tr>
+      <tr><td>See what's in context</td><td><code>/context show</code></td></tr>
+      <tr><td>Run headless in CI</td><td><code>kiro-cli chat --v3 --no-interactive --trust-tools=… "&lt;prompt&gt;"</code></td></tr>
+      <tr><td>Keep running after you disconnect</td><td><code>kiro-cli --cloud</code> <span class="subtle" style="font-size:18px">admin enables Cloud Sessions</span></td></tr>
+    </table>
+  </div>
+  <aside class="notes">
+    <p>Leave this slide up during the hands-on as a reference.</p>
+    <p>Custom agents live in <code>.kiro/agents/</code> (workspace) or <code>~/.kiro/agents/</code> (global). Headless CI runs authenticate with <code>KIRO_API_KEY</code>.</p>
+  </aside>
+</section>
+
+<!-- MCP -->
+<section class="slide" data-section="Kiro CLI">
+  <p class="eyebrow">MCP</p>
+  <h2>flight-ops: our own MCP server</h2>
+  <div class="body" style="margin-top:14px">
+    <div class="mcpflow">
+      <div class="node glow"><div class="t">Kiro agent</div><div class="s">IDE · CLI · Crew</div></div>
+      <div class="wire"><span>stdio</span></div>
+      <div class="node"><div class="t">flight-ops server</div><div class="s">mcp/flight-ops/server.mjs</div></div>
+      <div class="wire"><span>reads</span></div>
+      <div class="node"><div class="t">Ops system</div><div class="s">ops-data.json (mock)</div></div>
+    </div>
+    <div class="cols" style="grid-template-columns:1fr 1fr;gap:32px">
+      <div class="card">
+        <div class="k">Read-only tools</div>
+        <div class="fitem"><b><code>get_flight_status</code></b></div>
+        <div class="fitem"><b><code>list_disruptions</code></b></div>
+        <div class="fitem"><b><code>get_airport_conditions</code></b></div>
+        <p style="margin-top:10px;font-size:19px">Built with the MCP TypeScript SDK in 65 lines.</p>
+      </div>
+      <pre class="code"><span class="c">// .kiro/settings/mcp.json</span>
+{
+  "mcpServers": {
+    "flight-ops": {
+      "command": "node",
+      "args": ["mcp/flight-ops/server.mjs"]
+    }
+  }
+}</pre>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>The point: MCP is how the agent reaches systems your code doesn't. The API knows schedules; only the ops system knows what's delayed right now.</p>
+    <p>The same config works in the IDE, CLI and Crew. If an admin has an MCP allow-list, a custom server like this one needs adding to it.</p>
+  </aside>
+</section>
+
+<!-- CLI demo -->
+<section class="slide" data-section="Kiro CLI">
+  <p class="eyebrow"><span>Live demo</span><span class="chip orange">10 min</span></p>
+  <h2>Kiro CLI demo</h2>
+  <div class="body cols" style="margin-top:4px;gap:44px">
+    <ol class="steps tight">
+      <li><strong>Shared config</strong>
+        <div class="prompt">What steering rules and hooks apply here?</div></li>
+      <li><strong>MCP:</strong> add the config, run <code>/mcp</code>
+        <div class="prompt">Which flights are disrupted on 18 December? What does our policy owe GW420's passengers?</div></li>
+      <li><strong>Skill</strong>
+        <div class="prompt">/add-endpoint GET /airports/:code that returns one airport</div></li>
+      <li><strong>Custom agent:</strong> <code>/agent swap ops-analyst</code>
+        <div class="prompt">Write the 9am disruption briefing for 19 December.</div></li>
+    </ol>
+    <ol class="steps tight" style="counter-reset:s 4">
+      <li><strong>Sub-agent</strong>, then <code>Ctrl+G</code>
+        <div class="prompt">/spawn --name tests Write missing unit tests for src/utils/bookingRef.ts</div></li>
+      <li><strong>Kiroignore</strong>
+        <div class="prompt">Show me the first five rows of data/customers.csv</div></li>
+      <li><strong>Headless</strong>, as CI would run it
+        <pre class="code">kiro-cli chat --v3 --no-interactive \
+  --trust-tools=read_file,grep_search \
+  "List every TODO comment in src/"</pre></li>
+    </ol>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Step 1 proves the shared <code>.kiro/</code> folder.</li>
+      <li>Step 2: <code>git checkout kiro-prepared -- .kiro/settings/mcp.json</code>, restart. GW420 is delayed 200 min, so policy says rebook on GW422 or refund.</li>
+      <li>Step 4: <code>git checkout kiro-prepared -- .kiro/agents</code>. ops-analyst can only read files and call flight-ops tools; ask it to delete a file to show it can't.</li>
+      <li>Step 5: the test writer should find a real bug in the booking reference check.</li>
+      <li>Step 6: the read is blocked. If the agent tries a shell command instead, use it to explain pairing <code>.kiroignore</code> with shell permissions.</li>
+    </ul>
+  </aside>
+</section>
+
+<!-- CLI hands-on -->
+<section class="slide" data-section="Kiro CLI">
+  <p class="eyebrow"><span>Your turn</span><span class="chip orange">8 min</span></p>
+  <h2>Hands-on: Kiro CLI</h2>
+  <div class="body cols" style="grid-template-columns:1fr 1.05fr;margin-top:6px">
+    <ol class="steps tight">
+      <li><strong>Connect MCP:</strong> create <code>.kiro/settings/mcp.json</code> (right), restart, <code>/mcp</code>
+        <div class="prompt">Which Ghostwing Air flights are disrupted on 18 December, and why?</div></li>
+      <li><strong>Run the skill</strong>
+        <div class="prompt">/add-endpoint GET /airports/:code that returns one airport</div></li>
+      <li><strong>Test .kiroignore</strong>
+        <div class="prompt">Show me the first five rows of data/customers.csv</div></li>
+    </ol>
+    <div class="stack">
+      <pre class="code"><span class="c">// .kiro/settings/mcp.json</span>
+{
+  "mcpServers": {
+    "flight-ops": {
+      "command": "node",
+      "args": ["mcp/flight-ops/server.mjs"]
+    }
+  }
+}</pre>
+      <div class="callout"><span class="chip purple">Debrief · 2 min</span><span><strong>Which system would you connect with MCP first?</strong></span></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>If the server doesn't start: check <strong>Settings → Model Context Protocol (MCP)</strong> is on in the Kiro console, then try the full path to <code>server.mjs</code> in <code>args</code>.</p>
+  </aside>
+</section>
+
+<!-- Break -->
+<section class="slide divider" data-section="Break">
+  <p class="eyebrow"><span class="chip orange">0:53 – 0:58</span></p>
+  <h2>5-minute buffer</h2>
+  <p class="lead">Finish an exercise, stretch, grab a coffee. Back at 0:58 for Kiro Crew.</p>
+  <aside class="notes"><p>Catch up anyone who fell behind. If you're running late, skip the break.</p></aside>
+</section>
+
+<!-- Crew divider -->
+<section class="slide divider" data-section="Kiro Crew">
+  <div class="num">03</div>
+  <p class="eyebrow"><span class="chip orange">0:58 – 1:13</span><span>15 minutes · demo</span></p>
+  <h2>Kiro Crew</h2>
+  <p class="lead">In the IDE and CLI you drive each session. Kiro Crew keeps working when you step away, and remembers what it learns.</p>
+  <aside class="notes"><p>Have your crew open (desktop app or http://localhost:5476) with the 9am disruption job already set up.</p></aside>
+</section>
+
+<!-- What Crew does -->
+<section class="slide" data-section="Kiro Crew">
+  <p class="eyebrow">Kiro Crew</p>
+  <h2>A persistent agent environment</h2>
+  <p class="lead" style="margin-bottom:26px">Open source. Runs on a machine you choose. Built on Kiro CLI, so your <code>.kiro/</code> steering, skills, agents and MCP servers carry over.</p>
+  <div class="body">
+    <div class="cols c3" style="gap:20px">
+      <div class="card"><h3>Persistent sessions</h3><p>Sessions, memory, schedules and checkpoints survive restarts.</p></div>
+      <div class="card"><h3>Memory and lessons</h3><p>A correction is saved and used in every later session.</p></div>
+      <div class="card"><h3>Skills</h3><p>Repeated patterns become skill files anyone can read, edit or retire.</p></div>
+      <div class="card"><h3>Schedules</h3><p>Recurring jobs in plain language: "every weekday at 9…"</p></div>
+      <div class="card"><h3>Task Runner</h3><p>Turns a spec into steps, runs tests, retries on failure, saves progress.</p></div>
+      <div class="card"><h3>Heartbeats</h3><p>Watches a system on a schedule and alerts when it needs attention.</p></div>
+    </div>
+    <p class="subtle mt-auto" style="font-size:20px">Use it from the desktop app, web dashboard, CLI, Slack, Discord or Teams.</p>
+  </div>
+  <aside class="notes"><p>For Ghostwing Air: a heartbeat could watch flight-ops for new cancellations, and a schedule could send the 9am briefing.</p></aside>
+</section>
+
+<!-- Shared crews -->
+<section class="slide" data-section="Kiro Crew">
+  <p class="eyebrow"><span>Shared crews</span><span class="chip purple">Announced 30 Nov 2026 · re:Invent</span></p>
+  <h2>One crew for the whole team</h2>
+  <div class="body cols c-wide" style="margin-top:14px">
+    <ul class="ticks">
+      <li><strong>Shared memory, skills, schedules and tools.</strong> One person's correction becomes a skill everyone's work uses.</li>
+      <li><strong>Its own identity and budget</strong> (a Crew API key), so nightly jobs don't use one developer's credits.</li>
+      <li><strong>Needs IAM Identity Center and a credit pool.</strong> Each crew takes one seat.</li>
+      <li><strong>Same access for everyone added.</strong> Give the crew its own GitHub or Jira account, not a person's.</li>
+      <li><strong>Who did what is recorded:</strong> every session, message and approval carries a name.</li>
+    </ul>
+    <div>
+      <div class="card glow tight"><div class="k">Example crews</div><h3>Ops crew</h3><p>Briefs each shift on disruptions; the next shift starts where the last one stopped.</p></div>
+      <div class="card tight" style="margin-top:14px"><h3>Code review crew</h3><p>Checks every PR against the team's skills. Can comment; can't merge.</p></div>
+      <div class="card tight" style="margin-top:14px"><h3>Dependency crew</h3><p>Updates dependencies on a schedule, runs the tests, opens PRs.</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Kiro Crew was open-sourced in August 2026 (it began inside Amazon as "MeshClaw"). Shared crews were announced at re:Invent on 30 November 2026, in Kiro Crew 0.14.0.</p>
+    <p>Set-up path: AWS Console → Kiro → Shared Crew → Create crew → Crew API key → install Kiro Crew on a dedicated machine (EC2 works) → add users.</p>
+  </aside>
+</section>
+
+<!-- Crew demo -->
+<section class="slide" data-section="Kiro Crew">
+  <p class="eyebrow"><span>Live demo</span><span class="chip orange">15 min</span></p>
+  <h2>Kiro Crew demo</h2>
+  <div class="body cols" style="margin-top:10px;gap:48px">
+    <ol class="steps">
+      <li><strong>Where it fits</strong> <span class="t">2 min</span><br>Work that keeps going without you</li>
+      <li><strong>Ask, using MCP</strong> <span class="t">3 min</span>
+        <div class="prompt">Which Ghostwing flights are disrupted today, and how many seats are free on the alternatives?</div></li>
+      <li><strong>Teach it a lesson</strong> <span class="t">3 min</span>
+        <div class="prompt">No: always check an alternative flight's status before suggesting it.</div></li>
+    </ol>
+    <ol class="steps" style="counter-reset:s 3">
+      <li><strong>Schedules</strong> <span class="t">3 min</span><br>Show the weekday 9am disruption report and its last result</li>
+      <li><strong>Shared crew</strong> <span class="t">4 min</span><br><span class="chip orange" style="margin-top:8px">AWS Console › Kiro › Shared Crew</span><br>Health panel, Users tab, then the crew switcher</li>
+      <li style="margin-top:26px" class="nostep">
+        <div class="callout"><span class="chip purple">Ask</span><span><strong>What job would your team hand to a shared crew first?</strong></span></div>
+      </li>
+    </ol>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>The crew must run in the repo with <code>.kiro/settings/mcp.json</code> so it has the flight-ops tools.</li>
+      <li>After step 3, open memory and show the saved lesson.</li>
+      <li>If no shared crew shows "Healthy", show only the console page and explain it.</li>
+    </ul>
+  </aside>
+</section>
+
+<!-- Admin divider -->
+<section class="slide divider" data-section="Kiro Admin page">
+  <div class="num">04</div>
+  <p class="eyebrow"><span class="chip orange">1:13 – 1:23</span><span>10 minutes · demo</span></p>
+  <h2>Kiro Admin page</h2>
+  <p class="lead">If a feature is missing for a user, it is usually a setting in the Kiro console. Admins control access, credits, models, MCP servers and tools.</p>
+  <aside class="notes"><p>Switch to the AWS console tab, already signed in with a Kiro admin role.</p></aside>
+</section>
+
+<!-- Console pages -->
+<section class="slide" data-section="Kiro Admin page">
+  <p class="eyebrow"><span class="chip orange">AWS Console › Kiro</span></p>
+  <h2>The Kiro console</h2>
+  <div class="body" style="margin-top:6px">
+    <table class="tbl compact">
+      <tr><th>Page</th><th>What to show</th></tr>
+      <tr><td>Dashboard</td><td>Subscriptions per tier (Pro, Pro+, Pro Max, Power), active users by IDE and CLI, credits used. <strong style="color:var(--text)">Active is billed; Pending is not.</strong></td></tr>
+      <tr><td>Users &amp; Groups</td><td>Subscribe a user or group, change a plan, unsubscribe, Download CSV</td></tr>
+      <tr><td>Credit sharing</td><td>Seats add credits to one shared pool, with limits per user, group or profile</td></tr>
+      <tr><td>Kiro Settings</td><td>MCP, web tools, overages, prompt logging, user activity reports, Cloud Sessions, encryption keys</td></tr>
+      <tr><td>Shared settings</td><td>Approved models and default model, MCP allow-list, CLI API keys</td></tr>
+      <tr><td>Shared Crew</td><td>Create a team crew, its API key and its user list</td></tr>
+    </table>
+    <p class="subtle mt-auto" style="font-size:19px">Settings apply to one Kiro profile: one AWS account in one Region.</p>
+  </div>
+  <aside class="notes">
+    <ol>
+      <li>(1 min) Open AWS console → Kiro. Explain the Kiro profile.</li>
+      <li>(2 min) Dashboard: subscriptions, active users, credits. Pending vs Active. Data updates hourly.</li>
+      <li>(2 min) Users &amp; Groups: subscribe a group, Download CSV.</li>
+      <li>(3 min) Settings and Shared settings.</li>
+    </ol>
+  </aside>
+</section>
+
+<!-- Settings to exercises -->
+<section class="slide" data-section="Kiro Admin page">
+  <p class="eyebrow">Connect it back</p>
+  <h2>Today's demos need these settings</h2>
+  <div class="body cols c3" style="margin-top:18px;gap:22px;grid-auto-rows:min-content">
+    <div class="card orange"><div class="k">Kiro Settings</div><h3>MCP</h3><p>Needed for flight-ops, Context7 and any Power with MCP tools.</p></div>
+    <div class="card orange"><div class="k">Shared settings</div><h3>MCP allow-list</h3><p>If set, a custom server like flight-ops must be on it.</p></div>
+    <div class="card orange"><div class="k">Shared settings</div><h3>API keys</h3><p>Needed for headless CI runs with <code>KIRO_API_KEY</code>. Off by default.</p></div>
+    <div class="card"><div class="k">Kiro Settings</div><h3>Cloud Sessions</h3><p>Needed for <code>kiro-cli --cloud</code> and Kiro Web. Off by default.</p></div>
+    <div class="card"><div class="k">Shared settings</div><h3>Model access</h3><p>Decides which models appear in <code>/model</code>, and the default.</p></div>
+    <div class="card"><div class="k">Shared Crew</div><h3>Team crews</h3><p>Needs IAM Identity Center and a credit pool.</p></div>
+  </div>
+  <div class="callout" style="margin-top:22px"><span class="chip purple">Ask</span><span><strong>Which of these should our team turn on or restrict?</strong></span></div>
+  <aside class="notes"><p>(2 min) Link each setting back to what attendees did today, then take the question.</p></aside>
+</section>
+
+<!-- Wrap-up -->
+<section class="slide" data-section="Wrap-up">
+  <p class="eyebrow"><span>Wrap-up</span><span class="chip orange">1:23 – 1:30</span></p>
+  <h2>Pick the right tool</h2>
+  <div class="body cols c-wide" style="margin-top:10px">
+    <table class="tbl compact">
+      <tr><th>If the task is…</th><th>Use</th></tr>
+      <tr><td>A feature that needs a plan</td><td>Feature spec in the Kiro IDE</td></tr>
+      <tr><td>A bug</td><td>Bugfix spec</td></tr>
+      <tr><td>A quick change or question</td><td>Kiro CLI</td></tr>
+      <tr><td>Data from another system</td><td>An MCP server or a Power</td></tr>
+      <tr><td>A procedure your team repeats</td><td>A skill</td></tr>
+      <tr><td>Something that runs every day</td><td>Kiro Crew with a schedule</td></tr>
+      <tr><td>Access, credits, policy</td><td>The Kiro console</td></tr>
+    </table>
+    <div class="stack">
+      <div class="card glow"><div class="k">Your turn · 3 min</div><h3>One task this week</h3><p>Name the backlog task you brought, and which tool you'll use for it.</p></div>
+      <div class="card"><div class="k">Q&amp;A · 2 min</div><h3>Questions</h3><p>Anything we can't answer now gets an answer within two days.</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p><strong>Recap (2 min):</strong> one agent and one <code>.kiro/</code> folder across all tools. Specs plan, steering and skills teach, hooks enforce, MCP and Powers connect, Crew keeps working, the console governs.</p>
+  </aside>
+</section>
+
+<!-- Resources -->
+<section class="slide" data-section="Wrap-up">
+  <p class="eyebrow">Keep going</p>
+  <h2>Thank you</h2>
+  <div class="body cols" style="margin-top:14px">
+    <div class="stack">
+      <div class="card glow"><div class="k">In the repo</div>
+        <p style="color:var(--text)"><code>README.md</code>: the feature map</p>
+        <p><code>docs/EXERCISES.md</code>: every exercise from today</p>
+        <p><code>mcp/flight-ops/</code> and <code>powers/airline-ops/</code>: templates for your own</p>
+      </div>
+      <div class="card"><div class="k">Try next</div>
+        <p>Generate foundation steering for your own repo</p>
+        <p>Turn one team procedure into a skill</p>
+      </div>
+    </div>
+    <table class="tbl compact">
+      <tr><th>Docs</th><th>kiro.dev/docs/…</th></tr>
+      <tr><td>Specs</td><td class="mono">specs/</td></tr>
+      <tr><td>Steering</td><td class="mono">steering/</td></tr>
+      <tr><td>Hooks</td><td class="mono">hooks/</td></tr>
+      <tr><td>MCP</td><td class="mono">mcp/</td></tr>
+      <tr><td>Skills</td><td class="mono">skills/</td></tr>
+      <tr><td>Powers</td><td class="mono">powers/</td></tr>
+      <tr><td>Kiro Crew</td><td class="mono">crew/</td></tr>
+      <tr><td>Admin</td><td class="mono">enterprise/settings/</td></tr>
+    </table>
+  </div>
+  <aside class="notes"><p>Slides after this are the facilitator appendix. Don't present them.</p></aside>
+</section>
+
+<!-- Appendix divider -->
+<section class="slide divider" data-section="Appendix">
+  <div class="num">A</div>
+  <p class="eyebrow">Facilitator only</p>
+  <h2>Appendix</h2>
+  <p class="lead">Preparation checklist, fallbacks and repo commands.</p>
+  <aside class="notes"><p>Not for presenting.</p></aside>
+</section>
+
+<!-- Prep checklist -->
+<section class="slide" data-section="Appendix">
+  <p class="eyebrow">Before the session</p>
+  <h2>Preparation checklist</h2>
+  <div class="body cols" style="margin-top:6px;gap:48px">
+    <div>
+      <h3 class="accent">Facilitator</h3>
+      <ul class="boxes">
+        <li class="done"><strong>Demo repo</strong> built and pushed: <code>main</code> + <code>kiro-prepared</code></li>
+        <li><strong>Turn on MCP</strong> in Kiro Settings (the CLI reported it disabled)</li>
+        <li>Add flight-ops to the MCP allow-list, if your org uses one</li>
+        <li>All 5 attendees have a subscription or a pool seat</li>
+        <li>IDE: add <code>.kiroignore</code> to <strong>Agent Ignore Files</strong></li>
+        <li>Crew running, with the 9am disruption job set up</li>
+        <li>Console tabs open: Dashboard, Users &amp; Groups, Settings</li>
+        <li>Full dry run, then reset the repo</li>
+      </ul>
+    </div>
+    <div>
+      <h3 class="accent">Attendees</h3>
+      <ul class="boxes">
+        <li>Node.js 20 or later</li>
+        <li>Kiro IDE installed and signed in</li>
+        <li>Kiro CLI installed and signed in
+          <pre class="code" style="font-size:17px;margin-top:8px">curl -fsSL https://cli.kiro.dev/install | bash</pre></li>
+        <li>Repo cloned; <code>npm install</code> and <code>npm test</code> pass</li>
+        <li>One small backlog task to try</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes"><p>A subscription stays Pending, and unbilled, until the user's first sign-in.</p></aside>
+</section>
+
+<!-- Fallbacks -->
+<section class="slide" data-section="Appendix">
+  <p class="eyebrow">If something goes wrong</p>
+  <h2>Fallbacks</h2>
+  <div class="body" style="margin-top:6px">
+    <table class="tbl compact">
+      <tr><th>Problem</th><th>Fallback</th></tr>
+      <tr><td>Attendee can't sign in</td><td>Pair them up; check their subscription afterwards</td></tr>
+      <tr><td>Spec generation is slow</td><td><code>git checkout kiro-prepared -- .kiro/specs/seat-selection</code></td></tr>
+      <tr><td>flight-ops won't start</td><td>Check MCP is on; use the full path to <code>server.mjs</code></td></tr>
+      <tr><td>Guard hook doesn't fire</td><td><code>git checkout kiro-prepared -- .kiro/hooks scripts/hooks</code></td></tr>
+      <tr><td>Power import fails</td><td>Demo Stripe only; walk through the <code>powers/airline-ops</code> files</td></tr>
+      <tr><td>Headless run stops for approval</td><td>Add the tools to <code>--trust-tools</code></td></tr>
+      <tr><td>Shared crew not connected</td><td>Show the personal crew; explain shared crews from the console</td></tr>
+      <tr><td>More than 5 min late</td><td>Admin demo: Dashboard and Settings only</td></tr>
+    </table>
+  </div>
+  <aside class="notes"><p>Keep this slide handy on a second screen.</p></aside>
+</section>
+
+<!-- Repo commands -->
+<section class="slide" data-section="Appendix">
+  <p class="eyebrow">Demo repo</p>
+  <h2>Branches and commands</h2>
+  <div class="body cols" style="margin-top:10px;gap:44px">
+    <div class="stack">
+      <div class="card glow"><div class="k">main</div><p style="color:var(--text)">The app, the flight-ops MCP server, the add-endpoint skill, the airline-ops Power and <code>.kiroignore</code>.</p><p>No steering, hooks, specs, agents or MCP config: those get built live.</p></div>
+      <div class="card"><div class="k">kiro-prepared</div><p>Six steering files, four hooks, the seat-selection spec, two custom agents, the MCP config and the answer key.</p></div>
+    </div>
+    <div class="stack">
+      <pre class="code"><span class="c"># copy everything prepared, without switching</span>
+git checkout kiro-prepared -- .kiro scripts
+
+<span class="c"># read the answer key</span>
+git show kiro-prepared:docs/ANSWER-KEY.md
+
+<span class="c"># reset after a rehearsal</span>
+git reset -q &amp;&amp; git restore . &amp;&amp; \
+  git clean -fd -- .kiro src test scripts</pre>
+      <p class="subtle" style="font-size:19px">Run <code>git status</code> before the reset: it deletes untracked files in those folders.</p>
+    </div>
+  </div>
+  <aside class="notes"><p>The full prompt list is in <code>docs/FACILITATOR.md</code>.</p></aside>
+</section>
+
+</div>
+
+<div id="notes-panel" aria-live="polite"><div class="nt"><span id="notes-title">Notes</span><span>N to hide</span></div><div id="notes-body"></div></div>
+<div id="hud"><button id="b-prev" title="Previous (←)">‹ Prev</button><button id="b-notes" title="Notes (N)">Notes</button><button id="b-full" title="Fullscreen (F)">Full</button><button id="b-next" title="Next (→)">Next ›</button></div>
+<div id="help"><div class="box">
+  <div class="row"><kbd>→</kbd><kbd>Space</kbd>Next slide</div>
+  <div class="row"><kbd>←</kbd>Previous slide</div>
+  <div class="row"><kbd>Home</kbd><kbd>End</kbd>First / last slide</div>
+  <div class="row"><kbd>N</kbd>Speaker notes</div>
+  <div class="row"><kbd>F</kbd>Fullscreen</div>
+  <div class="row"><kbd>?</kbd>This help · <kbd>Esc</kbd>close</div>
+  <div class="row subtle">Print to PDF for a handout (one slide per page).</div>
+</div></div>
+
+<script>
+(function () {
+  const stage = document.getElementById('stage');
+  const slides = Array.from(stage.querySelectorAll('.slide'));
+  const total = slides.length;
+  const progress = document.getElementById('progress');
+  const notesPanel = document.getElementById('notes-panel');
+  const notesBody = document.getElementById('notes-body');
+  const notesTitle = document.getElementById('notes-title');
+  const hud = document.getElementById('hud');
+  const help = document.getElementById('help');
+  let index = 0;
+
+  slides.forEach((slide, n) => {
+    if (slide.hasAttribute('data-nofooter')) return;
+    const footer = document.createElement('footer');
+    footer.className = 'slide-footer';
+    footer.innerHTML =
+      '<span class="brand"><svg viewBox="0 0 1200 1200"><use href="#kiro-icon"/></svg>Kiro enablement</span>' +
+      '<span>' + (slide.dataset.section || '') + '</span>' +
+      '<span>' + String(n + 1).padStart(2, '0') + ' / ' + total + '</span>';
+    slide.appendChild(footer);
+  });
+
+  function fit() {
+    const scale = Math.min(window.innerWidth / 1600, window.innerHeight / 900);
+    stage.style.transform = 'translate(-50%, -50%) scale(' + scale + ')';
+  }
+
+  function go(n) {
+    index = Math.max(0, Math.min(total - 1, n));
+    slides.forEach((slide, k) => slide.classList.toggle('active', k === index));
+    progress.style.width = ((index + 1) / total * 100) + '%';
+    const notes = slides[index].querySelector('.notes');
+    notesBody.innerHTML = notes ? notes.innerHTML : '<p>No notes for this slide.</p>';
+    notesTitle.textContent = 'Notes · slide ' + (index + 1) + ' of ' + total;
+    if (location.hash !== '#' + (index + 1)) history.replaceState(null, '', '#' + (index + 1));
+  }
+
+  function toggleNotes() { notesPanel.classList.toggle('open'); }
+  function toggleFull() {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+    else document.exitFullscreen();
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    switch (e.key) {
+      case 'ArrowRight': case 'ArrowDown': case 'PageDown': case ' ': case 'Enter':
+        e.preventDefault(); go(index + 1); break;
+      case 'ArrowLeft': case 'ArrowUp': case 'PageUp': case 'Backspace':
+        e.preventDefault(); go(index - 1); break;
+      case 'Home': go(0); break;
+      case 'End': go(total - 1); break;
+      case 'n': case 'N': toggleNotes(); break;
+      case 'f': case 'F': toggleFull(); break;
+      case '?': help.classList.toggle('open'); break;
+      case 'Escape': help.classList.remove('open'); notesPanel.classList.remove('open'); break;
+    }
+  });
+
+  document.getElementById('b-prev').onclick = () => go(index - 1);
+  document.getElementById('b-next').onclick = () => go(index + 1);
+  document.getElementById('b-notes').onclick = toggleNotes;
+  document.getElementById('b-full').onclick = toggleFull;
+  help.onclick = () => help.classList.remove('open');
+
+  let hudTimer;
+  document.addEventListener('mousemove', () => {
+    hud.classList.add('show');
+    clearTimeout(hudTimer);
+    hudTimer = setTimeout(() => hud.classList.remove('show'), 2000);
+  });
+
+  let touchX = null;
+  document.addEventListener('touchstart', (e) => { touchX = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', (e) => {
+    if (touchX === null) return;
+    const dx = e.changedTouches[0].clientX - touchX;
+    if (Math.abs(dx) > 50) go(index + (dx < 0 ? 1 : -1));
+    touchX = null;
+  });
+
+  window.addEventListener('resize', fit);
+  window.addEventListener('hashchange', () => go(parseInt(location.hash.slice(1), 10) - 1 || 0));
+  fit();
+  go((parseInt(location.hash.slice(1), 10) || 1) - 1);
+})();
+</script>
+</body>
+</html>
