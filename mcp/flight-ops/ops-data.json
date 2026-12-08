@@ -1,0 +1,23 @@
+{
+  "updatedAt": "2026-12-18T06:30:00Z",
+  "flights": {
+    "GW101": { "date": "2026-12-18", "status": "delayed", "delayMinutes": 45, "gate": "G92", "reason": "Fog at SFO is slowing arrivals and departures" },
+    "GW102": { "date": "2026-12-18", "status": "on_time", "delayMinutes": 0, "gate": "B31", "reason": null },
+    "GW205": { "date": "2026-12-18", "status": "cancelled", "delayMinutes": null, "gate": null, "reason": "Aircraft maintenance: no replacement aircraft available" },
+    "GW207": { "date": "2026-12-18", "status": "on_time", "delayMinutes": 0, "gate": "N12", "reason": null },
+    "GW310": { "date": "2026-12-18", "status": "on_time", "delayMinutes": 0, "gate": "68A", "reason": null },
+    "GW311": { "date": "2026-12-19", "status": "on_time", "delayMinutes": 0, "gate": "K14", "reason": null },
+    "GW420": { "date": "2026-12-19", "status": "delayed", "delayMinutes": 200, "gate": "C9", "reason": "Fog at SFO: ground delay program in effect" },
+    "GW422": { "date": "2026-12-19", "status": "on_time", "delayMinutes": 0, "gate": "C11", "reason": null },
+    "GW421": { "date": "2026-12-19", "status": "on_time", "delayMinutes": 0, "gate": "N7", "reason": null },
+    "GW512": { "date": "2026-12-19", "status": "delayed", "delayMinutes": 25, "gate": "E4", "reason": "Snow clearing at BOS" }
+  },
+  "airports": {
+    "SFO": { "conditions": "Dense fog, visibility 1/4 mile", "delayRisk": "high", "advisory": "Ground delay program until 13:00 local" },
+    "LAX": { "conditions": "Clear, 18 C", "delayRisk": "low", "advisory": null },
+    "SEA": { "conditions": "Light rain, 7 C", "delayRisk": "low", "advisory": null },
+    "ORD": { "conditions": "Overcast, -2 C", "delayRisk": "medium", "advisory": "De-icing in use" },
+    "JFK": { "conditions": "Partly cloudy, 3 C", "delayRisk": "low", "advisory": null },
+    "BOS": { "conditions": "Light snow, -4 C", "delayRisk": "medium", "advisory": "Runway snow clearing every 2 hours" }
+  }
+}

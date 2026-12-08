@@ -1,0 +1,8 @@
+node_modules/
+coverage/
+dist/
+.env
+.DS_Store
+
+# Local Claude Code settings for this folder
+.claude/

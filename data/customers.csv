@@ -1,0 +1,6 @@
+member_id,name,email,phone,loyalty_tier,date_of_birth
+GW-000184,Avery Fictional,avery.fictional@example.com,+1-555-0101,Gold,1988-04-12
+GW-000377,Jordan Sample,jordan.sample@example.com,+1-555-0102,Silver,1979-11-03
+GW-000512,Riley Placeholder,riley.placeholder@example.com,+1-555-0103,Blue,1995-07-28
+GW-000629,Casey Testperson,casey.testperson@example.com,+1-555-0104,Platinum,1983-02-17
+GW-000745,Morgan Notreal,morgan.notreal@example.com,+1-555-0105,Blue,2001-09-09

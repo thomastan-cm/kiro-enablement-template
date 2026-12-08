@@ -1,0 +1,21 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "airline-ops",
+  "version": "1.0.0",
+  "description": "Ghostwing Air operations know-how: handling flight delays and cancellations, and rebooking affected passengers.",
+  "author": {
+    "name": "Ghostwing Air demo"
+  },
+  "keywords": [
+    "delay",
+    "delayed",
+    "cancellation",
+    "cancelled",
+    "disruption",
+    "rebook",
+    "rebooking",
+    "flight status",
+    "irregular operations"
+  ],
+  "license": "MIT"
+}

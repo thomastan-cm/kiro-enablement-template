@@ -1,0 +1,9 @@
+# Files the Kiro agent must never read.
+
+# Passenger personal data (PII)
+data/customers.csv
+
+# Local secrets
+.env
+.env.*
+!.env.example
